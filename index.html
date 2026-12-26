@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vivacity Institute — Hard Mock Test</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #0f172a; color: #f8fafc; }
+    .wrap { max-width: 780px; margin: 20px auto; padding: 14px; }
+    .card { background: #1e293b; border-radius: 14px; padding: 18px; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid #334155; padding-bottom: 12px; }
+    .meta { font-size: 13px; color: #cbd5e1; margin-top: 4px; }
+    .timer { font-size: 20px; font-weight: 800; background: #0f172a; padding: 8px 12px; border-radius: 10px; border: 1px solid #334155; }
+    .qbox { margin-top: 18px; padding-top: 14px; border-top: 1px dashed #334155; }
+    .opt { display: block; width: 100%; text-align: left; margin: 8px 0; padding: 12px; border-radius: 9px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 15px; }
+    .opt:disabled { opacity: 0.85; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+    .btn { padding: 11px 16px; border: 0; border-radius: 9px; font-weight: 700; font-size: 15px; }
+    .btn-submit { background: #22c55e; color: #052e16; }
+    .btn-submit:disabled { background: #475569; color: #cbd5e1; }
+    .btn-reset { background: #334155; color: #f8fafc; }
+    .result { margin-top: 16px; padding: 14px; border-radius: 10px; background: #0f172a; border: 1px solid #334155; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="top">
+        <div>
+          <h2 style="margin:0;">Vivacity Institute</h2>
+          <div class="meta">Hard Test Series • 12 Qs (Max 24 / ~25 Scale) • +2 / -0.5</div>
+        </div>
+        <div class="timer" id="timer">15:00</div>
+      </div>
+      <div id="quiz"></div>
+      <div class="actions">
+        <button class="btn btn-submit" id="submitBtn">Submit Test</button>
+        <button class="btn btn-reset" id="resetBtn" type="button">Reset Test</button>
+      </div>
+      <div id="result" class="result" style="display:none;"></div>
+    </div>
+  </div>
+  <script>
+    const DURATION_SEC = 15 * 60;
+    const rawQuestions = `
+Q: কোনো মূলধন চক্রবৃদ্ধি সুদে 2 বছরে 2.25 গুণ হলে, বার্ষিক সুদের হার কত?
+A: 25%
+B: 50%
+C: 62.5%
+D: 75%
+ANS: B
+SEC: Quant
+
+Q: একটি নৌকা স্রোতের অনুকূলে 36 কিমি যেতে যে সময় নেয়, স্রোতের প্রতিকূলে 24 কিমি যেতে একই সময় নেয়। স্রোতের বেগ 2 কিমি/ঘণ্টা হলে স্থির জলে নৌকার বেগ কত?
+A: 8 কিমি/ঘণ্টা
+B: 10 কিমি/ঘণ্টা
+C: 12 কিমি/ঘণ্টা
+D: 14 কিমি/ঘণ্টা
+ANS: B
+SEC: Quant
+
+Q: x + 1/x = 3 হলে, x^3 + 1/x^3 এর মান কত?
+A: 9
+B: 18
+C: 27
+D: 36
+ANS: B
+SEC: Quant
+
+Q: কোন সংবিধান সংশোধনের মাধ্যমে 'মৌলিক কর্তব্য' (Fundamental Duties) সংবিধানে যুক্ত হয়?
+A: 42তম
+B: 44তম
+C: 52তম
+D: 61তম
+ANS: A
+SEC: Polity
+
+Q: ভারতের কোন গভর্নর-জেনারেলের সময়ে 'ভারতীয় রেলওয়ে' চালু হলেও প্রথম টেলিগ্রাফ লাইন ডালহৌসির সময়েই শুরু হয়েছিল—নিচের কোনটি সঠিক?
+A: রেল ও টেলিগ্রাফ দুটোই লর্ড কার্জন
+B: রেল লর্ড ডালহৌসি, টেলিগ্রাফ লর্ড রিপন
+C: রেল ও টেলিগ্রাফ দুটোই লর্ড ডালহৌসি
+D: রেল লর্ড ওয়েলেসলি, টেলিগ্রাফ লর্ড ডালহৌসি
+ANS: C
+SEC: History
+
+Q: নিচের কোন নদীটি পশ্চিমঘাট পর্বত থেকে উৎপন্ন হয়ে পূর্বদিকে প্রবাহিত নয়?
+A: গোদাবরী
+B: কৃষ্ণা
+C: নর্মদা
+D: কাবেরী
+ANS: C
+SEC: Geography
+
+Q: 2, 3, 6, 15, 42, ? — পরবর্তী পদটি কত?
+A: 96
+B: 112
+C: 123
+D: 126
+ANS: C
+SEC: Reasoning
+
+Q: যদি CLOCK = 3-12-15-3-11 হয়, তবে বিপরীত কোডিং নিয়মে SMART-এর শেষ অক্ষরের কোড কত হবে?
+A: 20
+B: 18
+C: 13
+D: 19
+ANS: A
+SEC: Reasoning
+
+Q: সমতল দর্পণে কোনো বস্তুর প্রতিবিম্ব দেখতে হলে দর্পণের ন্যূনতম উচ্চতা কত হওয়া প্রয়োজন?
+A: বস্তুর সমান
+B: বস্তুর অর্ধেক
+C: বস্তুর এক-চতুর্থাংশ
+D: বস্তুর দ্বিগুণ
+ANS: B
+SEC: Physics
+
+Q: কোন এনজাইম পাকস্থলিতে প্রোটিন পরিপাকে সাহায্য করে?
+A: অ্যামাইলেজ
+B: পেপসিন
+C: লাইপেজ
+D: ট্রিপসিন
+ANS: B
+SEC: Science
+
+Q: ভারতের রিজার্ভ ব্যাঙ্কের (RBI) মনিটারি পলিসি কমিটিতে মোট সদস্য সংখ্যা কত?
+A: 4
+B: 5
+C: 6
+D: 8
+ANS: C
+SEC: Economy
+
+Q: কোন মৌলের আইসোটোপগুলি পরস্পরের থেকে কীসে ভিন্ন?
+A: প্রোটন সংখ্যা
+B: ইলেকট্রন সংখ্যা
+C: নিউট্রন সংখ্যা
+D: পারমাণবিক সংখ্যা
+ANS: C
+SEC: Chemistry
+`;
+    const map = { A: 0, B: 1, C: 2, D: 3 };
+    const questions = rawQuestions.trim().split(/\n\s*\n/).map(block => {
+      const lines = block.split("\n").map(l => l.trim()).filter(Boolean);
+      const get = p => lines.find(l => l.toUpperCase().startsWith(p))?.slice(p.length).trim() || "";
+      return { sec: get("SEC:") || "General", q: get("Q:"), opts: [get("A:"), get("B:"), get("C:"), get("D:")], ans: map[get("ANS:").toUpperCase()] ?? 0 };
+    });
+
+    let over = false, secLeft = DURATION_SEC, timerId = null;
+    const quizEl = document.getElementById("quiz");
+    const submitBtn = document.getElementById("submitBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const resultEl = document.getElementById("result");
+    const timerEl = document.getElementById("timer");
+    const picked = {};
+
+    function renderTimer() {
+      timerEl.textContent = `${String((secLeft / 60) | 0).padStart(2, "0")}:${String(secLeft % 60).padStart(2, "0")}`;
+    }
+
+    function renderQuiz() {
+      quizEl.innerHTML = "";
+      questions.forEach((item, i) => {
+        const box = document.createElement("div");
+        box.className = "qbox";
+        box.innerHTML = `<p><b>${i + 1}. [${item.sec}]</b> ${item.q}</p>`;
+        item.opts.forEach((op, idx) => {
+          const b = document.createElement("button");
+          b.className = "opt";
+          b.textContent = `${String.fromCharCode(65 + idx)}. ${op}`;
+          b.onclick = () => {
+            if (over) return;
+            picked[i] = idx;
+            [...box.querySelectorAll(".opt")].forEach(x => x.style.borderColor = "#334155");
+            b.style.borderColor = "#22c55e";
+          };
+          box.appendChild(b);
+        });
+        quizEl.appendChild(box);
+      });
+    }
+
+    function startTimer() {
+      clearInterval(timerId);
+      secLeft = DURATION_SEC;
+      renderTimer();
+      timerId = setInterval(() => {
+        if (over) { clearInterval(timerId); return; }
+        secLeft--;
+        renderTimer();
+        if (secLeft <= 0) { clearInterval(timerId); finish(true); }
+      }, 1000);
+    }
+
+    function finish(auto = false) {
+      if (over) return;
+      over = true;
+      clearInterval(timerId);
+      submitBtn.disabled = true;
+      document.querySelectorAll(".opt").forEach(b => b.disabled = true);
+
+      let score = 0, correct = 0, wrong = 0, skipped = 0;
+      const review = [];
+      questions.forEach((q, i) => {
+        const ansLetter = String.fromCharCode(65 + q.ans);
+        if (picked[i] === undefined) {
+          skipped++;
+          review.push(`Q${i + 1}: Skipped (Ans: ${ansLetter})`);
+        } else if (picked[i] === q.ans) {
+          correct++;
+          score += 2;
+        } else {
+          wrong++;
+          score -= 0.5;
+          review.push(`Q${i + 1}: Wrong (Ans: ${ansLetter})`);
+        }
+      });
+
+      resultEl.style.display = "block";
+      resultEl.innerHTML = `
+        <div><b>${auto ? "Time Up — Auto Submitted" : "Test Submitted"}</b></div>
+        <div><b>Score: ${score}</b> / ${questions.length * 2}</div>
+        <div>Correct: ${correct} | Wrong: ${wrong} | Unattempted: ${skipped}</div>
+        ${review.length ? `<div style="margin-top:8px;font-size:13px;color:#cbd5e1;">${review.join(" • ")}</div>` : ""}
+      `;
+    }
+
+    resetBtn.onclick = () => {
+      over = false;
+      Object.keys(picked).forEach(k => delete picked[k]);
+      submitBtn.disabled = false;
+      resultEl.style.display = "none";
+      renderQuiz();
+      startTimer();
+    };
+
+    submitBtn.onclick = () => finish(false);
+    renderQuiz();
+    startTimer();
+  </script>
+</body>
+</html>
+
